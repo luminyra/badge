@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-23
+
+Released as `v0.1.0`.
+
 ### Added
 
 - `NewModel` builds a `Model` from Go declarations of types, relations, permissions and roles, and reports every mistake: names that are not declared, permissions that include each other, roles that inherit each other in a circle. A permission is a union of relations, other permissions, and permissions of the objects a relation names, as in `parent.view`.

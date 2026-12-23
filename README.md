@@ -40,10 +40,10 @@ badge's permissions are unions: each entry adds access. There is no exclusion ("
 ## Install
 
 ```sh
-go get github.com/luminyra/badge@main
+go get github.com/luminyra/badge
 ```
 
-There is no tagged version yet, so this installs the current state of the main branch. Requires Go 1.27 or later. badge imports only the standard library; bring your own database driver.
+Requires Go 1.27 or later. badge imports only the standard library; bring your own database driver.
 
 ## Getting started
 
@@ -342,7 +342,7 @@ The tests build random models with random facts, full of nested and circular gro
 
 ## Versioning
 
-badge follows [semantic versioning](https://semver.org/). No version has been released; until v1.0, minor releases may change the API and the table. Changes are listed in the [changelog](CHANGELOG.md).
+badge follows [semantic versioning](https://semver.org/). Until v1.0, minor releases may change the API and the table. Changes are listed in the [changelog](CHANGELOG.md).
 
 ## Contributing
 
