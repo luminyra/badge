@@ -15,5 +15,5 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `Tenant.Explain` returns the chain of rules, facts and roles that allows an action, or what was looked up without success, as text and as JSON for an audit record.
 - `Tenant.Objects` lists the objects a caller has access to and `Tenant.Subjects` the subjects and roles with access to an object, both with a limit. `Tenant.Facts` returns the facts about an object itself.
 - `Tenant.Add`, `Tenant.Remove` and `Tenant.Write` change facts, all or none; `Tenant.Forget` removes every fact that names an object.
-- `Memory` keeps facts in memory. `SQL` keeps them in PostgreSQL or SQLite, reads each check from one snapshot with one query per level for up to 200 lookups, and writes in the caller's `*sql.Tx` with `SQL.InTx`.
+- `Memory` keeps facts in memory. `SQL` keeps them in PostgreSQL or SQLite, reads each check from one snapshot with one query per level for up to 200 lookups, and writes in the caller's `*sql.Tx` with `SQL.WithTx`.
 - Package `badgetest` checks a `Store`, and compares every kind of answer on it with a naive evaluator on random models and facts.

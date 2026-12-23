@@ -178,11 +178,11 @@ A role applies to every ID, also to one that does not exist, so load the object 
 ```go
 db, err := sql.Open("pgx", dsn)
 store, err := badge.NewSQL(db, badge.SQLConfig{Dialect: badge.Postgres})
-err = store.CreateTable(ctx) // or add store.Schema() to your migrations
+err = store.CreateTables(ctx) // or add store.Schema() to your migrations
 az, err := badge.New(model, store, badge.Limits{})
 ```
 
-`InTx` binds the store to your transaction and `Using` binds the authorizer to that store, so a document and the fact that names its owner commit together or not at all:
+`WithTx` binds the store to your transaction and `Using` binds the authorizer to that store, so a document and the fact that names its owner commit together or not at all:
 
 ```go
 tx, err := db.BeginTx(ctx, nil)
@@ -193,7 +193,7 @@ defer tx.Rollback()
 if _, err := tx.ExecContext(ctx, "INSERT INTO documents (tenant, id) VALUES ($1, $2)", org, id); err != nil {
 	return err
 }
-err = az.Using(store.InTx(tx)).Tenant(org).Add(ctx, badge.Fact{
+err = az.Using(store.WithTx(tx)).Tenant(org).Add(ctx, badge.Fact{
 	Object: badge.Object("document", id), Relation: "owner", Subject: badge.Object("user", owner)})
 if err != nil {
 	return err
@@ -201,7 +201,7 @@ if err != nil {
 return tx.Commit()
 ```
 
-With SQLite and a single connection, use only the `InTx` store while the transaction is open; another store would wait for the connection that you hold.
+With SQLite and a single connection, use only the `WithTx` store while the transaction is open; another store would wait for the connection that you hold.
 
 - `Add` and `Remove` may be repeated: adding a fact that is there and removing one that is not change nothing. `Write` does both in one step, for example to move a document to another folder.
 - A fact that the model does not allow is refused, also by `Remove`, so that a misspelled revocation does not pass for one that worked.
@@ -293,7 +293,7 @@ The SQL store keeps facts in one table with a primary key that starts at the obj
 
 ## Guarantees and limits
 
-**Consistency.** Each call to the SQL store reads in a read-only transaction of its own, at repeatable read on PostgreSQL, so a check, a whole `CheckEach`, an explanation or a listing sees one snapshot of the committed facts. A change counts for every check that starts after it commits; nothing is cached. With `InTx`, reads use your transaction and see its own writes; at PostgreSQL's default level, read committed, each query of a check may then see newer facts than the one before, so begin the transaction at repeatable read if that matters. If you read from a replica, checks are as old as the replica. A check does not lock anything: access may be revoked between the check and what you do next.
+**Consistency.** Each call to the SQL store reads in a read-only transaction of its own, at repeatable read on PostgreSQL, so a check, a whole `CheckEach`, an explanation or a listing sees one snapshot of the committed facts. A change counts for every check that starts after it commits; nothing is cached. With `WithTx`, reads use your transaction and see its own writes; at PostgreSQL's default level, read committed, each query of a check may then see newer facts than the one before, so begin the transaction at repeatable read if that matters. If you read from a replica, checks are as old as the replica. A check does not lock anything: access may be revoked between the check and what you do next.
 
 **Atomic writes.** A `Write` applies as a whole. In your transaction it runs under a savepoint, so a failed one leaves nothing behind even if you commit. Transactions that change the same facts in different orders can deadlock, and PostgreSQL then aborts one of them; retry it.
 
@@ -320,7 +320,7 @@ Also fixed: 1000 queries in a `CheckEach`, 256 roles, 10,000 facts in a write, a
 | Explain | `Tenant.Explain`, `Explanation`, `Step`, `Attempt` |
 | List | `Tenant.Objects`, `Tenant.Subjects`, `Tenant.Facts` |
 | Write | `Tenant.Add`, `Tenant.Remove`, `Tenant.Write`, `Tenant.Forget`, `Changes` |
-| Store | `Memory`, `NewSQL`, `SQL.InTx`, `SQL.Schema`, `SQL.CreateTable`, `Store`, `View` |
+| Store | `Memory`, `NewSQL`, `SQL.WithTx`, `SQL.Schema`, `SQL.CreateTables`, `Store`, `View` |
 | Test a store | `badgetest.Run` |
 | Errors | `ErrDenied`, `ErrInvalid`, `ErrUnknown`, `ErrLimit` |
 

@@ -33,7 +33,7 @@ type SQLConfig struct {
 }
 
 // SQL is a [Store] in a table of PostgreSQL or SQLite. It is safe for
-// concurrent use, except that one returned by InTx is as safe as its
+// concurrent use, except that one returned by WithTx is as safe as its
 // transaction.
 //
 // Each View runs in a read-only transaction of its own, on PostgreSQL at
@@ -52,7 +52,7 @@ var _ Store = (*SQL)(nil)
 var tablePattern = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)?$`)
 
 // NewSQL returns a store that keeps facts in db. Create its table with
-// [SQL.CreateTable], or add [SQL.Schema] to your migrations.
+// [SQL.CreateTables], or add [SQL.Schema] to your migrations.
 func NewSQL(db *sql.DB, cfg SQLConfig) (*SQL, error) {
 	if db == nil {
 		return nil, fail(ErrInvalid, "nil database")
@@ -68,13 +68,13 @@ func NewSQL(db *sql.DB, cfg SQLConfig) (*SQL, error) {
 		index: table[strings.IndexByte(table, '.')+1:] + "_subject"}, nil
 }
 
-// InTx returns a store that reads and writes in tx, so that facts commit or
+// WithTx returns a store that reads and writes in tx, so that facts commit or
 // roll back with the caller's other changes. Its reads see what tx sees,
 // including its own writes: when tx is a PostgreSQL transaction at the
 // default level read committed, each query of a check sees the facts
 // committed by the time it starts, so begin tx at repeatable read if a check
 // needs one snapshot. The caller commits tx.
-func (s *SQL) InTx(tx *sql.Tx) *SQL {
+func (s *SQL) WithTx(tx *sql.Tx) *SQL {
 	in := *s
 	in.db, in.tx = nil, tx
 	return &in
@@ -104,12 +104,12 @@ func (s *SQL) Schema() []string {
 	}
 }
 
-// CreateTable creates the table and its index if they do not exist.
-func (s *SQL) CreateTable(ctx context.Context) error {
+// CreateTables creates the table and its index if they do not exist.
+func (s *SQL) CreateTables(ctx context.Context) error {
 	return s.update(ctx, func(tx *sql.Tx) error {
 		for _, stmt := range s.Schema() {
 			if _, err := tx.ExecContext(ctx, stmt); err != nil {
-				return fmt.Errorf("badge: create table: %w", err)
+				return fmt.Errorf("badge: create tables: %w", err)
 			}
 		}
 		return nil

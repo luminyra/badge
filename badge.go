@@ -67,9 +67,9 @@ func New(model *Model, store Store, limits Limits) (*Authorizer, error) {
 }
 
 // Using returns an Authorizer with the same model and limits on another
-// store. Use it with [SQL.InTx] to read and write facts in a transaction:
+// store. Use it with [SQL.WithTx] to read and write facts in a transaction:
 //
-//	az.Using(store.InTx(tx)).Tenant("acme").Add(ctx, fact)
+//	az.Using(store.WithTx(tx)).Tenant("acme").Add(ctx, fact)
 func (a *Authorizer) Using(store Store) *Authorizer {
 	return &Authorizer{model: a.model, store: store, limits: a.limits}
 }

@@ -291,7 +291,7 @@ func ExampleAuthorizer_Using() {
 		if _, err := tx.ExecContext(ctx, "INSERT INTO documents (tenant, id) VALUES ($1, $2)", org, id); err != nil {
 			return err
 		}
-		err = az.Using(store.InTx(tx)).Tenant(org).Add(ctx, badge.Fact{
+		err = az.Using(store.WithTx(tx)).Tenant(org).Add(ctx, badge.Fact{
 			Object: badge.Object("document", id), Relation: "owner", Subject: badge.Object("user", owner)})
 		if err != nil {
 			return err

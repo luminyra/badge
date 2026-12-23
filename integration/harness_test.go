@@ -31,7 +31,7 @@ func (d database) store(t *testing.T) (*badge.SQL, *sql.DB) {
 		t.Fatal(err)
 	}
 	for range 2 { // creating it again changes nothing
-		if err := s.CreateTable(t.Context()); err != nil {
+		if err := s.CreateTables(t.Context()); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -114,7 +114,7 @@ func (d database) testTransactions(t *testing.T) {
 			t.Fatal(err)
 		}
 		plan := badge.Object("document", "plan")
-		in := az.Using(s.InTx(tx)).Tenant("acme")
+		in := az.Using(s.WithTx(tx)).Tenant("acme")
 		if err := in.Add(ctx, fact(t, "document:plan#owner@user:ann")); err != nil {
 			t.Fatal(err)
 		}
@@ -166,7 +166,7 @@ func (d database) testSavepoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	in := az.Using(s.InTx(tx)).Tenant("acme")
+	in := az.Using(s.WithTx(tx)).Tenant("acme")
 	if err := in.Write(ctx, bad); err == nil {
 		t.Fatal("the write succeeded")
 	}
@@ -220,7 +220,7 @@ func (d database) testErrors(t *testing.T) {
 	}
 	az := authorizer(t, s)
 	check("without a table", az)
-	check("nil transaction", az.Using(s.InTx(nil)))
+	check("nil transaction", az.Using(s.WithTx(nil)))
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -228,12 +228,12 @@ func (d database) testErrors(t *testing.T) {
 	if err := tx.Rollback(); err != nil {
 		t.Fatal(err)
 	}
-	check("finished transaction", az.Using(s.InTx(tx)))
+	check("finished transaction", az.Using(s.WithTx(tx)))
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
 	check("closed database", az)
-	if err := s.CreateTable(ctx); err == nil {
+	if err := s.CreateTables(ctx); err == nil {
 		t.Fatal("created a table in a closed database")
 	}
 }
