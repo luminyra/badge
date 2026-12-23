@@ -1,3 +1,5 @@
+<img align="right" src="https://images.luminyra.dev/luminyra/github/badge/logo-v5.webp" alt="A staff pass on a coral lanyard." width="96" height="96">
+
 # badge
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/luminyra/badge.svg)](https://pkg.go.dev/github.com/luminyra/badge)
@@ -13,6 +15,8 @@ badge decides whether a user may do something to an object, and says why. Like t
 - **Answers with reasons.** `Explain` returns the chain of rules, facts and roles behind an answer, as text to read or JSON for an audit record.
 - **Lists.** Ask which documents a user may see, to filter a query, or who can see a document. Check a page of rows in one call.
 - **Your database, your transaction.** Facts live in PostgreSQL or SQLite, or in memory, and can commit together with the row they are about.
+
+<p align="center"><img src="https://images.luminyra.dev/luminyra/github/badge/cover.webp" alt="A green light glows on the door reader beside a staff pass." width="640"></p>
 
 ## Contents
 
@@ -129,6 +133,8 @@ user:bob may view document:plan in tenant acme
 ```
 
 Build the model and the `Authorizer` once and share them; both are safe for concurrent use.
+
+<a href="https://images.luminyra.dev/luminyra/github/badge/demo.webp"><img src="https://images.luminyra.dev/luminyra/github/badge/demo.webp" alt="Bob belongs to core, which can view the eng folder. The plan document inherits that access, so Bob can view it but cannot edit it." width="960"></a>
 
 ## Common tasks
 
