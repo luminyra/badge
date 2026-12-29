@@ -6,7 +6,7 @@ replace github.com/luminyra/badge => ../
 
 require (
 	github.com/jackc/pgx/v5 v5.13.0
-	github.com/luminyra/badge v0.0.0
+	github.com/luminyra/badge v0.1.0
 	modernc.org/sqlite v1.64.0
 )
 
